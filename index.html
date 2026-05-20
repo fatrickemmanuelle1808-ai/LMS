@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lilyrose Educational Foundation Inc. - Library System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff5f5;
+            min-height: 100vh;
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.95); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Login Screen */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #cc0000 0%, #800000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-container.fade-out {
+            animation: fadeOut 0.4s ease-out forwards;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+            transition: transform 0.3s ease;
+        }
+
+        .login-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-area:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-placeholder {
+            width: 100px;
+            height: 80px;
+            background: #fff0f0;
+            border: 2px dashed #cc0000;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            color: #990000;
+            font-weight: bold;
+        }
+
+        .login-box h2 {
+            color: #cc0000;
+            margin-bottom: 5px;
+            font-size: 20px;
+        }
+
+        .login-box h3 {
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ffaaaa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #cc0000;
+            box-shadow: 0 0 8px rgba(204,0,0,0.3);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #cc0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-box button:hover {
+            background: #990000;
+            transform: scale(1.02);
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #cc0000;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(180, 0, 0, 0.15);
+            border-top: 5px solid #cc0000;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ffcccc;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-header:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-placeholder-header {
+            width: 70px;
+            height: 60px;
+            background: #fff0f0;
+            border: 2px dashed #cc0000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 10px;
+            color: #990000;
+            font-weight: bold;
+        }
+
+        .school-title {
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .school-title h1 {
+            color: #cc0000;
+            font-size: 24px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 120px;
+            border: 1px solid #ffcccc;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #cc0000;
+        }
+
+        /* Menu */
+        .menu {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .menu button {
+            background: #cc0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .menu button:hover {
+            background: #990000;
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        .section {
+            background: #fffafa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px solid #ffe0e0;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        h2 {
+            color: #cc0000;
+            border-left: 5px solid #cc0000;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 8px 5px;
+            border-radius: 8px;
+            border: 1px solid #ffaaaa;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #cc0000;
+            box-shadow: 0 0 8px rgba(204,0,0,0.3);
+        }
+
+        button {
+            background: #cc0000;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #990000;
+            transform: translateY(-2px);
+        }
+
+        .return-btn {
+            background: #4caf50;
+        }
+        .return-btn:hover {
+            background: #45a049;
+        }
+        .clear-btn {
+            background: #f44336;
+        }
+        .clear-btn:hover {
+            background: #d32f2f;
+        }
+
+        /* Category Colors */
+        .category-01 { background: #fff9c4; border-left: 5px solid #f9a825; }
+        .category-02 { background: #ffe0b2; border-left: 5px solid #ff9800; }
+        .category-03 { background: #c8e6c9; border-left: 5px solid #4caf50; }
+        .category-04 { background: #e1bee7; border-left: 5px solid #9c27b0; }
+        .category-99 { background: #eeeeee; border-left: 5px solid #424242; }
+
+        .book-item, .borrowed-item, .history-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        .book-item:hover, .borrowed-item:hover, .history-item:hover {
+            transform: translateX(5px);
+        }
+
+        .history-item {
+            border-left: 5px solid #4caf50;
+            background: #f9f9f9;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .error { color: #cc0000; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-container">
+    <div class="login-box">
+        <div class="logo-area" id="loginLogoArea">
+            <img id="loginSchoolLogo" src="" style="display:none; max-height:80px;">
+            <div id="loginLogoPlaceholder" class="logo-placeholder">📚 Click to<br>Upload Logo</div>
+        </div>
+        <h2>Lilyrose Educational Foundation Inc.</h2>
+        <h3>Library Management System</h3>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="doLogin()" id="loginBtn">Login</button>
+        <div id="loadingSpinner" class="spinner" style="display:none;"></div>
+        <p id="loginMsg" class="message"></p>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+    <div class="container">
+        <div class="header">
+            <div class="logo-header" id="headerLogoArea">
+                <img id="headerSchoolLogo" src="" style="display:none; max-height:60px;">
+                <div id="headerLogoPlaceholder" class="logo-placeholder-header">📚 Click<br>Logo</div>
+            </div>
+            <div class="school-title">
+                <h1>Lilyrose Educational Foundation Inc.</h1>
+                <div>Library Management System</div>
+            </div>
+            <button onclick="doLogout()" style="background:#cc0000">🚪 Logout</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card"><span class="stat-number" id="totalBooks">0</span><div>Total Books</div></div>
+            <div class="stat-card"><span class="stat-number" id="availableBooks">0</span><div>Available</div></div>
+            <div class="stat-card"><span class="stat-number" id="borrowedCount">0</span><div>Borrowed</div></div>
+        </div>
+
+        <div class="menu">
+            <button onclick="showTab('add')">➕ Add Book</button>
+            <button onclick="showTab('catalog')">📖 Catalog</button>
+            <button onclick="showTab('borrow')">↩️ Borrow</button>
+            <button onclick="showTab('borrowed')">📋 Borrowed</button>
+            <button onclick="showTab('history')">📜 History</button>
+        </div>
+
+        <!-- ADD TAB -->
+        <div id="tab_add" class="section">
+            <h2>Add New Book</h2>
+            <select id="category">
+                <option value="">Select Category</option>
+                <option value="01">Fiction (01) - Yellow</option>
+                <option value="02">Non-Fiction (02) - Orange</option>
+                <option value="03">Textbook (03) - Green</option>
+                <option value="04">Research/Thesis (04) - Violet</option>
+                <option value="05">Additional (05) - Black</option>
+            </select>
+            <input type="text" id="title" placeholder="Book Title">
+            <input type="text" id="author" placeholder="Author">
+            <input type="text" id="bookcode" placeholder="Book Code">
+            <button onclick="addBook()">Add Book</button>
+            <p id="addMsg" class="message"></p>
+        </div>
+
+        <!-- CATALOG TAB -->
+        <div id="tab_catalog" class="section" style="display:none">
+            <h2>Library Catalog</h2>
+            <input type="text" id="searchInput" placeholder="Search...">
+            <button onclick="searchBooks()">Search</button>
+            <button onclick="clearSearch()">Clear</button>
+            <div id="catalogList"></div>
+        </div>
+
+        <!-- BORROW TAB -->
+        <div id="tab_borrow" class="section" style="display:none">
+            <h2>Borrow a Book (7 days)</h2>
+            <input type="text" id="borrowCode" placeholder="Book Code">
+            <input type="text" id="borrowerName" placeholder="Borrower Name">
+            <button onclick="doBorrow()">Borrow</button>
+            <p id="borrowMsg" class="message"></p>
+        </div>
+
+        <!-- BORROWED TAB -->
+        <div id="tab_borrowed" class="section" style="display:none">
+            <h2>Currently Borrowed</h2>
+            <div id="borrowedList"></div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div id="tab_history" class="section" style="display:none">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:20px;">
+                <h2 style="margin:0;">History Log</h2>
+                <button class="clear-btn" onclick="clearAllHistory()">🗑️ Clear All History</button>
+            </div>
+            <div class="filter-bar">
+                <select id="filterMonth">
+                    <option value="all">All Months</option>
+                    <option value="01">January</option>
+                    <option value="02">February</option>
+                    <option value="03">March</option>
+                    <option value="04">April</option>
+                    <option value="05">May</option>
+                    <option value="06">June</option>
+                    <option value="07">July</option>
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <select id="filterYear">
+                    <option value="all">All Years</option>
+                </select>
+                <button onclick="applyHistoryFilter()">Apply Filter</button>
+                <button onclick="clearHistoryFilter()">Clear Filter</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== DATA ==========
+    let books = [];
+    let borrowed = [];
+    let history = [];
+    let currentSearch = "";
+    let historyFilter = { month: "all", year: "all" };
+
+    function getCategoryClass(cat) {
+        const map = { '01':'category-01', '02':'category-02', '03':'category-03', '04':'category-04', '99':'category-99' };
+        return map[cat] || 'category-99';
+    }
+
+    function getCategoryName(cat) {
+        const map = { '01':'Fiction', '02':'Non-Fiction', '03':'Textbook', '04':'Research', '99':'Additional' };
+        return map[cat] || 'Additional';
+    }
+
+    function loadAll() {
+        let savedBooks = localStorage.getItem("library_books");
+        let savedBorrowed = localStorage.getItem("library_borrowed");
+        let savedHistory = localStorage.getItem("library_history");
+        if (savedBooks) books = JSON.parse(savedBooks);
+        if (savedBorrowed) borrowed = JSON.parse(savedBorrowed);
+        if (savedHistory) history = JSON.parse(savedHistory);
+        updateStats();
+        populateYearFilter();
+    }
+
+    function saveAll() {
+        localStorage.setItem("library_books", JSON.stringify(books));
+        localStorage.setItem("library_borrowed", JSON.stringify(borrowed));
+        localStorage.setItem("library_history", JSON.stringify(history));
+        updateStats();
+    }
+
+    function updateStats() {
+        let total = document.getElementById("totalBooks");
+        let avail = document.getElementById("availableBooks");
+        let borrowedCnt = document.getElementById("borrowedCount");
+        if (total) total.innerText = books.length;
+        if (avail) avail.innerText = books.filter(b => b.available === true).length;
+        if (borrowedCnt) borrowedCnt.innerText = borrowed.length;
+    }
+
+    function showMessage(elId, msg, isError) {
+        let el = document.getElementById(elId);
+        if (el) {
+            el.innerHTML = msg;
+            el.className = isError ? "error" : "success";
+            setTimeout(() => { if (el) el.innerHTML = ""; }, 3000);
+        }
+    }
+
+    // ========== LOGO ==========
+    function setupLogoUpload() {
+        let loginArea = document.getElementById("loginLogoArea");
+        if (loginArea) {
+            loginArea.onclick = () => {
+                let input = document.createElement("input");
+                input.type = "file";
+                input.accept = "image/*";
+                input.onchange = (e) => {
+                    let file = e.target.files[0];
+                    if (file) {
+                        let reader = new FileReader();
+                        reader.onload = (ev) => {
+                            let logo = ev.target.result;
+                            let loginImg = document.getElementById("loginSchoolLogo");
+                            let loginPlace = document.getElementById("loginLogoPlaceholder");
+                            if (loginImg && loginPlace) {
+                                loginImg.src = logo;
+                                loginImg.style.display = "block";
+                                loginPlace.style.display = "none";
+                            }
+                            let headerImg = document.getElementById("headerSchoolLogo");
+                            let headerPlace = document.getElementById("headerLogoPlaceholder");
+                            if (headerImg && headerPlace) {
+                                headerImg.src = logo;
+                                headerImg.style.display = "block";
+                                headerPlace.style.display = "none";
+                            }
+                            localStorage.setItem("school_logo", logo);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            };
+        }
+        let headerArea = document.getElementById("headerLogoArea");
+        if (headerArea) {
+            headerArea.onclick = () => {
+                let input = document.createElement("input");
+                input.type = "file";
+                input.accept = "image/*";
+                input.onchange = (e) => {
+                    let file = e.target.files[0];
+                    if (file) {
+                        let reader = new FileReader();
+                        reader.onload = (ev) => {
+                            let logo = ev.target.result;
+                            let loginImg = document.getElementById("loginSchoolLogo");
+                            let loginPlace = document.getElementById("loginLogoPlaceholder");
+                            if (loginImg && loginPlace) {
+                                loginImg.src = logo;
+                                loginImg.style.display = "block";
+                                loginPlace.style.display = "none";
+                            }
+                            let headerImg = document.getElementById("headerSchoolLogo");
+                            let headerPlace = document.getElementById("headerLogoPlaceholder");
+                            if (headerImg && headerPlace) {
+                                headerImg.src = logo;
+                                headerImg.style.display = "block";
+                                headerPlace.style.display = "none";
+                            }
+                            localStorage.setItem("school_logo", logo);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            };
+        }
+    }
+
+    function loadSavedLogo() {
+        let saved = localStorage.getItem("school_logo");
+        if (saved) {
+            let loginImg = document.getElementById("loginSchoolLogo");
+            let loginPlace = document.getElementById("loginLogoPlaceholder");
+            if (loginImg && loginPlace) {
+                loginImg.src = saved;
+                loginImg.style.display = "block";
+                loginPlace.style.display = "none";
+            }
+            let headerImg = document.getElementById("headerSchoolLogo");
+            let headerPlace = document.getElementById("headerLogoPlaceholder");
+            if (headerImg && headerPlace) {
+                headerImg.src = saved;
+                headerImg.style.display = "block";
+                headerPlace.style.display = "none";
+            }
+        }
+    }
+
+    // ========== LOGIN ==========
+    function doLogin() {
+        let user = document.getElementById("username").value;
+        let pass = document.getElementById("password").value;
+        let loginBtn = document.getElementById("loginBtn");
+        let spinner = document.getElementById("loadingSpinner");
+        let loginMsg = document.getElementById("loginMsg");
+        
+        if (user === "admin" && pass === "admin123") {
+            loginBtn.style.display = "none";
+            spinner.style.display = "block";
+            loginMsg.innerHTML = "✅ Login successful! Redirecting...";
+            loginMsg.style.color = "green";
+            
+            setTimeout(function() {
+                let loginScreen = document.getElementById("loginScreen");
+                loginScreen.style.display = "none";
+                document.getElementById("mainApp").style.display = "block";
+                localStorage.setItem("library_logged_in", "yes");
+                loadAll();
+                showTab("add");
+                loginBtn.style.display = "block";
+                spinner.style.display = "none";
+            }, 1000);
+        } else {
+            loginMsg.innerHTML = "❌ Wrong username or password!";
+            loginMsg.style.color = "red";
+            document.getElementById("password").value = "";
+        }
+    }
+
+    function doLogout() {
+        localStorage.removeItem("library_logged_in");
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("loginScreen").style.display = "flex";
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("loginMsg").innerHTML = "";
+    }
+
+    function checkLogin() {
+        if (localStorage.getItem("library_logged_in") === "yes") {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("mainApp").style.display = "block";
+            loadAll();
+            showTab("add");
+        }
+        loadSavedLogo();
+        setupLogoUpload();
+    }
+
+    // ========== TABS ==========
+    function showTab(tabName) {
+        let tabs = ["add", "catalog", "borrow", "borrowed", "history"];
+        for (let i = 0; i < tabs.length; i++) {
+            let el = document.getElementById("tab_" + tabs[i]);
+            if (el) el.style.display = "none";
+        }
+        let activeTab = document.getElementById("tab_" + tabName);
+        if (activeTab) activeTab.style.display = "block";
+        if (tabName === "catalog") refreshCatalog();
+        if (tabName === "borrowed") refreshBorrowed();
+        if (tabName === "history") refreshHistory();
+    }
+
+    // ========== ADD BOOK ==========
+    function addBook() {
+        let cat = document.getElementById("category").value;
+        let title = document.getElementById("title").value.trim();
+        let author = document.getElementById("author").value.trim();
+        let code = document.getElementById("bookcode").value.trim();
+        if (!cat || !title || !author || !code) {
+            showMessage("addMsg", "❌ All fields required!", true);
+            return;
+        }
+        if (books.some(b => b.code === code)) {
+            showMessage("addMsg", "❌ Book code exists!", true);
+            return;
+        }
+        books.push({ category: cat, title: title, author: author, code: code, available: true });
+        saveAll();
+        showMessage("addMsg", "✅ Book added!", false);
+        document.getElementById("category").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("author").value = "";
+        document.getElementById("bookcode").value = "";
+    }
+
+    // ========== CATALOG ==========
+    function searchBooks() {
+        currentSearch = document.getElementById("searchInput").value.toLowerCase();
+        refreshCatalog();
+    }
+    function clearSearch() {
+        document.getElementById("searchInput").value = "";
+        currentSearch = "";
+        refreshCatalog();
+    }
+    function refreshCatalog() {
+        let filtered = books.filter(function(b) {
+            return currentSearch === "" || b.title.toLowerCase().includes(currentSearch) || b.author.toLowerCase().includes(currentSearch) || b.code.toLowerCase().includes(currentSearch);
+        });
+        let container = document.getElementById("catalogList");
+        if (filtered.length === 0) { container.innerHTML = "<p>No books found.</p>"; return; }
+        let html = "";
+        for (let i = 0; i < filtered.length; i++) {
+            let b = filtered[i];
+            let status = b.available ? "✅ Available" : "❌ Borrowed";
+            html += `<div class="book-item ${getCategoryClass(b.category)}">
+                        <div><strong>${escapeHtml(b.title)}</strong> by ${escapeHtml(b.author)}<br>
+                        Code: ${escapeHtml(b.code)} | ${getCategoryName(b.category)} | ${status}</div>
+                        <div>
+                            <button onclick="editBook('${b.code}')">✏️ Edit</button>
+                            <button onclick="deleteBook('${b.code}')">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+        }
+        container.innerHTML = html;
+    }
+    function editBook(code) {
+        let book = books.find(b => b.code === code);
+        if (book) {
+            let newTitle = prompt("New title:", book.title);
+            if (newTitle) book.title = newTitle;
+            let newAuthor = prompt("New author:", book.author);
+            if (newAuthor) book.author = newAuthor;
+            saveAll();
+            refreshCatalog();
+        }
+    }
+    function deleteBook(code) {
+        let book = books.find(b => b.code === code);
+        if (borrowed.some(b => b.code === code)) { alert("Cannot delete borrowed book!"); return; }
+        if (confirm("Delete \"" + book.title + "\"?")) {
+            books = books.filter(b => b.code !== code);
+            saveAll();
+            refreshCatalog();
+        }
+    }
+
+    // ========== BORROW ==========
+    function doBorrow() {
+        let code = document.getElementById("borrowCode").value.trim();
+        let borrower = document.getElementById("borrowerName").value.trim();
+        if (!code || !borrower) { showMessage("borrowMsg", "❌ Both fields required!", true); return; }
+        let book = books.find(b => b.code === code);
+        if (!book) { showMessage("borrowMsg", "❌ Book not found!", true); return; }
+        if (!book.available) { showMessage("borrowMsg", "❌ Already borrowed!", true); return; }
+        let today = new Date().toISOString().split('T')[0];
+        let due = new Date();
+        due.setDate(due.getDate() + 7);
+        let dueStr = due.toISOString().split('T')[0];
+        book.available = false;
+        borrowed.push({ code: code, title: book.title, author: book.author, borrower: borrower, borrowDate: today, dueDate: dueStr });
+        saveAll();
+        showMessage("borrowMsg", "✅ Borrowed! Due: " + dueStr, false);
+        document.getElementById("borrowCode").value = "";
+        document.getElementById("borrowerName").value = "";
+    }
+
+    // ========== RETURN ==========
+    function returnBook(code) {
+        let idx = -1;
+        for (let i = 0; i < borrowed.length; i++) {
+            if (borrowed[i].code === code) { idx = i; break; }
+        }
+        if (idx === -1) { alert("Not borrowed!"); return; }
+        let borrowedBook = borrowed[idx];
+        let today = new Date().toISOString().split('T')[0];
+        history.unshift({ title: borrowedBook.title, author: borrowedBook.author, borrower: borrowedBook.borrower, code: borrowedBook.code, borrowDate: borrowedBook.borrowDate, returnDate: today });
+        let book = books.find(b => b.code === code);
+        if (book) book.available = true;
+        borrowed.splice(idx, 1);
+        saveAll();
+        refreshBorrowed();
+        refreshHistory();
+        refreshCatalog();
+        populateYearFilter();
+        alert("✅ \"" + borrowedBook.title + "\" returned!");
+    }
+
+    function refreshBorrowed() {
+        let container = document.getElementById("borrowedList");
+        if (borrowed.length === 0) { container.innerHTML = "<p>No books borrowed.</p>"; return; }
+        let html = "";
+        for (let i = 0; i < borrowed.length; i++) {
+            let b = borrowed[i];
+            html += `<div class="borrowed-item" style="background:#fff5f5; border-left:5px solid #cc0000;">
+                        <div><strong>${escapeHtml(b.title)}</strong><br>Borrower: ${escapeHtml(b.borrower)}<br>Code: ${escapeHtml(b.code)}<br>Borrowed: ${b.borrowDate} | Due: ${b.dueDate}</div>
+                        <button class="return-btn" onclick="returnBook('${b.code}')">📖 Return</button>
+                    </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // ========== HISTORY FILTERS ==========
+    function populateYearFilter() {
+        let years = new Set();
+        for (let i = 0; i < history.length; i++) {
+            if (history[i].returnDate) years.add(history[i].returnDate.split('-')[0]);
+        }
+        let yearSelect = document.getElementById("filterYear");
+        if (yearSelect) {
+            yearSelect.innerHTML = '<option value="all">All Years</option>';
+            let yearArray = Array.from(years);
+            yearArray.sort().reverse();
+            for (let i = 0; i < yearArray.length; i++) {
+                yearSelect.innerHTML += '<option value="' + yearArray[i] + '">' + yearArray[i] + '</option>';
+            }
+        }
+    }
+
+    function applyHistoryFilter() {
+        historyFilter.month = document.getElementById("filterMonth").value;
+        historyFilter.year = document.getElementById("filterYear").value;
+        refreshHistory();
+    }
+
+    function clearHistoryFilter() {
+        document.getElementById("filterMonth").value = "all";
+        document.getElementById("filterYear").value = "all";
+        historyFilter = { month: "all", year: "all" };
+        refreshHistory();
+    }
+
+    function clearAllHistory() {
+        if (confirm("⚠️ ARE YOU SURE? This will delete ALL history records permanently!")) {
+            history = [];
+            saveAll();
+            refreshHistory();
+            populateYearFilter();
+            showMessage("historyMsg", "✅ History cleared!", false);
+        }
+    }
+
+    function refreshHistory() {
+        let filtered = [];
+        for (let i = 0; i < history.length; i++) {
+            filtered.push(history[i]);
+        }
+        if (historyFilter.month !== "all") {
+            filtered = filtered.filter(function(h) {
+                return h.returnDate && h.returnDate.split('-')[1] === historyFilter.month;
+            });
+        }
+        if (historyFilter.year !== "all") {
+            filtered = filtered.filter(function(h) {
+                return h.returnDate && h.returnDate.split('-')[0] === historyFilter.year;
+            });
+        }
+        let container = document.getElementById("historyList");
+        if (filtered.length === 0) { container.innerHTML = "<p>No history records found.</p>"; return; }
+        let html = "";
+        for (let i = 0; i < filtered.length; i++) {
+            let h = filtered[i];
+            html += `<div class="history-item">
+                        <strong>📖 ${escapeHtml(h.title)}</strong><br>
+                        Borrower: ${escapeHtml(h.borrower)}<br>
+                        Code: ${escapeHtml(h.code)}<br>
+                        Borrowed: ${h.borrowDate} | Returned: ${h.returnDate}
+                    </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Start the app
+    checkLogin();
+</script>
+
+</body>
+</html>
